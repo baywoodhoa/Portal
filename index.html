@@ -23,7 +23,7 @@ a{color:#ffcf85;margin-left:.4em}
 // This page gives the portal a short address and remembers who is signed in.
 // The portal itself runs on Google. No resident information is stored in this file.
 (function(){
-var APP='https://script.google.com/~/macros/s/AKfycbzDhmKBkKBxFn9MlQhNtStNOZePOZW2CfpDaqw6DWWEZLcYnyaqdoOnff69uXIYQ_DWtQ/exec';
+var APP='https://script.google.com/macros/s/AKfycbzDhmKBkKBxFn9MlQhNtStNOZePOZW2CfpDaqw6DWWEZLcYnyaqdoOnff69uXIYQ_DWtQ/exec';
 var w=document.getElementById('w');
 if(window.top!==window){w.innerHTML='Please open the portal directly:<a href="https://mybaywood.com/" target="_top">mybaywood.com</a>';return;}
 if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);return;}
@@ -41,7 +41,11 @@ addEventListener('message',function(e){
  if(d.bw==='get')e.source.postMessage({bw:'got',k:d.k,v:get(d.k)},e.origin);
  if(d.bw==='set'&&typeof d.v==='string'&&/^[0-9a-f-]{0,72}$/.test(d.v))set(d.k,d.v,d.long===true);
 });
-var f=document.createElement('iframe');f.title='Baywood HOA portal';f.src=s;
+var f=document.createElement('iframe');f.title='Baywood HOA portal';
+// Loads the portal without Google's own cookies. Otherwise anyone signed in to two or more Google accounts
+// gets "Sorry, unable to open the file at this time".
+f.credentialless=true;f.setAttribute('credentialless','');
+f.src=s;
 f.onload=function(){f.className='on';w.hidden=true;w.style.display='none';};
 document.body.appendChild(f);
 setTimeout(function(){if(!f.className)w.innerHTML='This is taking longer than usual.<a href="'+s.replace('?via=site&','?').replace('?via=site','')+'">Open the portal another way</a>';},15000);
