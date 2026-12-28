@@ -12,13 +12,13 @@
 html,body{margin:0;height:100%;background:#1f2329;color:#f3efe9;font:17px/1.5 Georgia,serif}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}
 iframe.on{opacity:1}
-p{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;margin:0;padding:24px;text-align:center}
+p{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;padding:24px;text-align:center}
 a{color:#ffcf85;margin-left:.4em}
 </style>
 </head>
 <body>
-<p id="w">Opening the Baywood portal...</p>
-<noscript><p>Please turn on JavaScript to use the Baywood portal.</p></noscript>
+<p id="w">Opening the Baywood portal...<br>Abriendo el portal de Baywood...</p>
+<noscript><p>Please turn on JavaScript to use the Baywood portal.<br>Active JavaScript para usar el portal de Baywood.</p></noscript>
 <script>
 // This page gives the portal a short address and remembers who is signed in.
 // The portal itself runs on Google. No resident information is stored in this file.
@@ -31,15 +31,17 @@ var q=new URLSearchParams(location.search),t=q.get('t')||'',s=APP+'?via=site';
 if(q.get('admin')){s+='&admin=1';document.title='Baywood HOA Dashboard';}
 else if(/^[\w-]{8,100}$/.test(t)){s+='&t='+t;document.title='Baywood HOA Ticket';}
 var mem={};
+// The language picked on an earlier visit, so the portal opens in it right away.
+var lg=get('bwlang');if(lg==='es'||lg==='en'){s+='&l='+lg;document.documentElement.lang=lg;}
 function get(k){try{return sessionStorage.getItem(k)||localStorage.getItem(k)||mem[k]||'';}catch(e){return mem[k]||'';}}
 function set(k,v,long){mem[k]=v;try{sessionStorage.removeItem(k);localStorage.removeItem(k);if(v)(long?localStorage:sessionStorage).setItem(k,v);}catch(e){}}
 addEventListener('message',function(e){
  var d=e.data;
  // Only answer the portal running inside this page.
  if(!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source===window||e.source.top!==window)return;
- if(!d||(d.k!=='bwres'&&d.k!=='bwadmin'))return;
+ if(!d||(d.k!=='bwres'&&d.k!=='bwadmin'&&d.k!=='bwlang'))return;
  if(d.bw==='get')e.source.postMessage({bw:'got',k:d.k,v:get(d.k)},e.origin);
- if(d.bw==='set'&&typeof d.v==='string'&&/^[0-9a-f-]{0,72}$/.test(d.v))set(d.k,d.v,d.long===true);
+ if(d.bw==='set'&&typeof d.v==='string'&&(d.k==='bwlang'?/^(en|es)$/:/^[0-9a-f-]{0,72}$/).test(d.v))set(d.k,d.v,d.long===true);
 });
 var f=document.createElement('iframe');f.title='Baywood HOA portal';
 // Loads the portal without Google's own cookies. Otherwise anyone signed in to two or more Google accounts
@@ -48,7 +50,7 @@ f.credentialless=true;f.setAttribute('credentialless','');
 f.src=s;
 f.onload=function(){f.className='on';w.hidden=true;w.style.display='none';};
 document.body.appendChild(f);
-setTimeout(function(){if(!f.className)w.innerHTML='This is taking longer than usual.<a href="'+s.replace('?via=site&','?').replace('?via=site','')+'">Open the portal another way</a>';},15000);
+setTimeout(function(){if(!f.className)w.innerHTML='This is taking longer than usual. / Est&aacute; tardando m&aacute;s de lo normal.<a href="'+s.replace('?via=site&','?').replace('?via=site','')+'">Open the portal another way / Abrir de otra manera</a>';},15000);
 })();
 </script>
 </body>
