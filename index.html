@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Baywood HOA Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Report a concern, share a suggestion and follow community projects in Baywood.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f2329">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-85 -50 546 546'%3E%3Crect x='-85' y='-50' width='546' height='546' rx='80' fill='%231f2329'/%3E%3Cpath fill='%23ffcf85' fill-rule='evenodd' d='M345 0l-6 20-21-20-105 0-15 14-12-14-86 0-22 43-13-43-65 0 0 445 65 0 16-25 20 25 50 0 14-15 17 15 96 0 2-61 0-48-8-19-16-15-27-13-21-6-38-1-8 16-3 5-3 19-11 18-11 10-5 2-17 7-4 0-2 1-2-6 0-7 5-22 15-20 17-10 12-2 2-2 2-7-3-1-29 9-8 1-2-1-11-1-15 7-7 0-12-4-12-15 16-8 9-1 16 7 6 8 16 1 22-9 0-3-7-8-14-24 3-1 31 28 1 1 31-1 46 9 29 12 22 13 5-29 1-14-17-25-16-11-31-13-33-8-5-2-4 5-3 7-9 11-16 8-13 1-21-7-1-2 14-18 10-7 24-3 6 2 5 0 1-2-28-27-4 0-3-2-10 0-11 2-12 9-12 4-16 0-13-6-17-20-3-7 7-5 20-6 5-1 21 5 14 11 6 9 19-4 0-12 2-7-4-9-1-11 3-10 11-13 3 1 5 8 2 17-5 13-9 8 0 10 3 7 6 2 10 10 8 4 3-10-3-24 8-16 20-13 9 21 0 8-5 15-14 12-9 4 0 8 2 7 9 5 38 11 33 13 9 5 11 9 2-2 0-93-8 0-16-3-7-3-12-10-6-10-4-13 0-7 4-1 16 4 15 9 13 16 3 6 2 0 1-2 1-13 3-5-8-9-5-10 0-3-1-1-1-16 6-16 10-13 10-6 12 16 5 14 0 5 1 5-3 15-11 16-5 6 2 4 0 17 4 1 8-13 9-8 20-7 8-1 2 2-2 9-7 14-14 14-14 7-12 2-1 2 0 115 1 14 3 1 53-50 9-7 0-223z M376 260l-24 10-11 9-11 15-7 20-3 23 12 108 44 0z'/%3E%3C/svg%3E">
+<style>
+html,body{margin:0;height:100%;background:#1f2329;color:#f3efe9;font:17px/1.5 Georgia,serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}
+iframe.on{opacity:1}
+p{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;margin:0;padding:24px;text-align:center}
+a{color:#ffcf85;margin-left:.4em}
+</style>
+</head>
+<body>
+<p id="w">Opening the Baywood portal...</p>
+<noscript><p>Please turn on JavaScript to use the Baywood portal.</p></noscript>
+<script>
+// This page gives the portal a short address and remembers who is signed in.
+// The portal itself runs on Google. No resident information is stored in this file.
+(function(){
+var APP='https://script.google.com/~/macros/s/AKfycbzDhmKBkKBxFn9MlQhNtStNOZePOZW2CfpDaqw6DWWEZLcYnyaqdoOnff69uXIYQ_DWtQ/exec';
+var w=document.getElementById('w');
+if(window.top!==window){w.innerHTML='Please open the portal directly:<a href="https://mybaywood.com/" target="_top">mybaywood.com</a>';return;}
+if(location.protocol==='http:'){location.replace('https://'+location.host+location.pathname+location.search);return;}
+var q=new URLSearchParams(location.search),t=q.get('t')||'',s=APP+'?via=site';
+if(q.get('admin')){s+='&admin=1';document.title='Baywood HOA Dashboard';}
+else if(/^[\w-]{8,100}$/.test(t)){s+='&t='+t;document.title='Baywood HOA Ticket';}
+var mem={};
+function get(k){try{return sessionStorage.getItem(k)||localStorage.getItem(k)||mem[k]||'';}catch(e){return mem[k]||'';}}
+function set(k,v,long){mem[k]=v;try{sessionStorage.removeItem(k);localStorage.removeItem(k);if(v)(long?localStorage:sessionStorage).setItem(k,v);}catch(e){}}
+addEventListener('message',function(e){
+ var d=e.data;
+ // Only answer the portal running inside this page.
+ if(!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)||!e.source||e.source===window||e.source.top!==window)return;
+ if(!d||(d.k!=='bwres'&&d.k!=='bwadmin'))return;
+ if(d.bw==='get')e.source.postMessage({bw:'got',k:d.k,v:get(d.k)},e.origin);
+ if(d.bw==='set'&&typeof d.v==='string'&&/^[0-9a-f-]{0,72}$/.test(d.v))set(d.k,d.v,d.long===true);
+});
+var f=document.createElement('iframe');f.title='Baywood HOA portal';f.src=s;
+f.onload=function(){f.className='on';w.hidden=true;w.style.display='none';};
+document.body.appendChild(f);
+setTimeout(function(){if(!f.className)w.innerHTML='This is taking longer than usual.<a href="'+s.replace('?via=site&','?').replace('?via=site','')+'">Open the portal another way</a>';},15000);
+})();
+</script>
+</body>
+</html>
